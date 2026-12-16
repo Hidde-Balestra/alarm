@@ -139,6 +139,8 @@ class _AlarmAppState extends ConsumerState<AlarmApp> with WidgetsBindingObserver
     }
     // Guarantees the ringing screen is visible/usable even if the device was
     // fully locked and asleep when the alarm fired — see LockscreenService.
+    // No unlock prompt yet: that would push the ringing screen aside for
+    // the fingerprint/PIN screen.
     unawaited(ref.read(lockscreenServiceProvider).showOverLockscreen());
     if (ringingRef.kind == RingingKind.alarm && !ringingRef.isWakeCheck) {
       // The reminder notification's job is done once the alarm itself rings.
@@ -165,7 +167,12 @@ class _AlarmAppState extends ConsumerState<AlarmApp> with WidgetsBindingObserver
       }
       // Another alarm may have started ringing while good morning showed.
       if (!_showingRingScreen) {
-        unawaited(ref.read(lockscreenServiceProvider).restoreLockscreen());
+        final lockscreen = ref.read(lockscreenServiceProvider);
+        // "Start your day" is the moment to unlock; after a snooze or a
+        // plain dismiss the phone just goes back to its lock screen.
+        unawaited(showGoodMorning == true
+            ? lockscreen.unlockAndRestore()
+            : lockscreen.restoreLockscreen());
       }
     });
   }

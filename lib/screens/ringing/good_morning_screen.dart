@@ -60,6 +60,7 @@ class GoodMorningScreen extends ConsumerWidget {
     final streak = computeAlarmStats(history, now: now).currentNoSnoozeStreak;
     final upcoming = paused ? null : nextUpcomingAlarm(alarms, now);
     final locale = Localizations.localeOf(context).toString();
+    final awaitingCheck = ref.watch(pendingWakeCheckProvider)?.alarmId == alarmId;
 
     return Scaffold(
       body: Container(
@@ -114,10 +115,15 @@ class GoodMorningScreen extends ConsumerWidget {
                     text: l10n.goodMorningStreak(streak),
                   ),
                 if (alarm != null && alarm.wakeUpCheck)
-                  _InfoRow(
-                    icon: Icons.notifications_active_outlined,
-                    text: l10n.goodMorningWakeCheckNote(wakeCheckPromptDelay.inMinutes),
-                  ),
+                  awaitingCheck
+                      ? _InfoRow(
+                          icon: Icons.notifications_active_outlined,
+                          text: l10n.goodMorningWakeCheckNote(wakeCheckPromptDelay.inMinutes),
+                        )
+                      : _InfoRow(
+                          icon: Icons.check_circle_outline,
+                          text: l10n.goodMorningAwakeConfirmed,
+                        ),
                 if (upcoming != null)
                   _InfoRow(
                     icon: Icons.alarm,
@@ -126,6 +132,16 @@ class GoodMorningScreen extends ConsumerWidget {
                     ),
                   ),
                 const Spacer(),
+                if (awaitingCheck) ...[
+                  // Works right here on the lock screen, so the check can be
+                  // answered before the follow-up ring without unlocking.
+                  OutlinedButton.icon(
+                    onPressed: () => confirmAwake(ref, alarmId),
+                    icon: const Icon(Icons.check),
+                    label: Text(l10n.wakeCheckAwakeAction),
+                  ),
+                  const SizedBox(height: 12),
+                ],
                 FilledButton(
                   onPressed: () => Navigator.of(context).pop(),
                   child: Text(l10n.goodMorningStartDay),

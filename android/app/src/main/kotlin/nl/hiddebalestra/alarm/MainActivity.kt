@@ -38,6 +38,10 @@ class MainActivity : FlutterActivity() {
                     restoreLockscreen()
                     result.success(null)
                 }
+                "unlockAndRestore" -> {
+                    unlockAndRestore()
+                    result.success(null)
+                }
                 else -> result.notImplemented()
             }
         }
@@ -82,6 +86,25 @@ class MainActivity : FlutterActivity() {
                     WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
             )
         }
+    }
+
+    /// Called when the user is done with the good-morning screen: asks the
+    /// OS to unlock (fingerprint/PIN) now that they're actually up, and only
+    /// then stops bypassing the lock screen. Cancelling the unlock just
+    /// drops back to the lock screen.
+    private fun unlockAndRestore() {
+        val keyguardManager = getSystemService(KeyguardManager::class.java)
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O || keyguardManager == null ||
+            !keyguardManager.isKeyguardLocked
+        ) {
+            restoreLockscreen()
+            return
+        }
+        keyguardManager.requestDismissKeyguard(this, object : KeyguardManager.KeyguardDismissCallback() {
+            override fun onDismissSucceeded() = restoreLockscreen()
+            override fun onDismissCancelled() = restoreLockscreen()
+            override fun onDismissError() = restoreLockscreen()
+        })
     }
 
     private fun isFullScreenIntentGranted(): Boolean {

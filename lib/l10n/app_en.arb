@@ -282,6 +282,7 @@
     "placeholders": {"when": {"type": "String"}}
   },
   "goodMorningStartDay": "Start your day",
+  "goodMorningAwakeConfirmed": "You're up — the wake-up check is done",
   "morningQuote1": "Every morning is a fresh start.",
   "morningQuote2": "Small steps still move you forward.",
   "morningQuote3": "Start with one thing; the rest will follow.",

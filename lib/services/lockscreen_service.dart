@@ -14,9 +14,11 @@ class LockscreenService {
 
   bool get _isAndroid => defaultTargetPlatform == TargetPlatform.android;
 
-  /// [dismissKeyguard] also asks the OS to unlock (prompting for a PIN on a
-  /// secure lock screen); the sunrise turns it off to stay unobtrusive.
-  Future<void> showOverLockscreen({bool dismissKeyguard = true}) async {
+  /// [dismissKeyguard] also asks the OS to unlock right away (prompting for
+  /// a fingerprint/PIN on a secure lock screen). Off by default: ringing and
+  /// the good-morning screen stay on top of the lock screen, and the unlock
+  /// is asked for only once the user is done ([unlockAndRestore]).
+  Future<void> showOverLockscreen({bool dismissKeyguard = false}) async {
     if (!_isAndroid) return;
     try {
       await _channel.invokeMethod('showOverLockscreen', {'dismissKeyguard': dismissKeyguard});
@@ -27,10 +29,16 @@ class LockscreenService {
     }
   }
 
-  Future<void> restoreLockscreen() async {
+  Future<void> restoreLockscreen() => _invoke('restoreLockscreen');
+
+  /// Asks the OS to unlock (fingerprint/PIN) and then stops showing over the
+  /// lock screen: for when the user is done waking up, not while ringing.
+  Future<void> unlockAndRestore() => _invoke('unlockAndRestore');
+
+  Future<void> _invoke(String method) async {
     if (!_isAndroid) return;
     try {
-      await _channel.invokeMethod('restoreLockscreen');
+      await _channel.invokeMethod(method);
     } on PlatformException {
       // Ignore: nothing more we can do if the OS refuses.
     } on MissingPluginException {

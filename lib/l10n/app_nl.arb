@@ -219,6 +219,7 @@
   "goodMorningStreak": "{count} keer op rij zonder sluimeren",
   "goodMorningNextAlarm": "Volgende wekker: {when}",
   "goodMorningStartDay": "Begin je dag",
+  "goodMorningAwakeConfirmed": "Je bent wakker — de controle is klaar",
   "morningQuote1": "Elke ochtend is een nieuwe kans.",
   "morningQuote2": "Kleine stappen brengen je ook vooruit.",
   "morningQuote3": "Begin met één ding, de rest volgt vanzelf.",
